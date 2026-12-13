@@ -96,9 +96,11 @@ test.describe("Records, tags, wizard, and import/export", () => {
     await expect(page.getByRole("rowheader", { name: "team" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "dns" })).toBeVisible();
 
-    // Switch to DNSSEC signing tab -> Coming soon
+    // Switch to DNSSEC signing tab -> interactive DNSSEC panel
     await page.getByRole("tab", { name: /DNSSEC signing/i }).click();
-    await expect(page.getByText(/Coming soon/i)).toBeVisible();
+    await expect(
+      page.getByText(/NOT_SIGNING|Enable DNSSEC signing/i).first(),
+    ).toBeVisible();
   });
 
   test("creates all 9 record types, edits TTL, validates negative errors, runs wizard, and imports/exports", async ({
