@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# agent53-frontend
 
-## Getting Started
+Next.js 16 (App Router, TypeScript strict) frontend for the AWS Route 53 console clone, built with the [Cloudscape Design System](https://cloudscape.design/). It talks to the FastAPI backend through a Next.js rewrite: browser requests to `/api/:path*` are proxied to `BACKEND_URL`, so the session cookie stays first-party.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20+ (verified on Node 22/24)
+- npm
+
+## Local development
 
 ```bash
+npm ci
+cp .env.example .env.local   # optional; defaults to http://127.0.0.1:8000
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Start the backend on port `8000` first (see the `agent53-backend` repository).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo credentials (when the backend seeds demo data):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Field | Value |
+|---|---|
+| Account ID | `123456789012` |
+| IAM user | `admin` |
+| Password | `Route53Demo!23` |
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Default | Description |
+|---|---|---|
+| `BACKEND_URL` | `http://127.0.0.1:8000` | Backend origin used by the `/api/:path*` rewrite |
+| `NEXT_PUBLIC_SHOW_DEMO_HINT` | `true` | Show the demo credentials banner on `/login` (build-time) |
+| `PORT` | `3000` | Port for `next start` / the standalone server |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build (`output: "standalone"`) |
+| `npm start` | Start the production server |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit tests |
+| `npm run test:e2e` | Playwright end-to-end tests |
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push the repository to GitHub (already configured).
+2. In Vercel, **Add New → Project**, import `agent53-frontend`; the Next.js preset is detected automatically.
+3. Add the environment variable `BACKEND_URL` pointing to the deployed backend
+   (for example `https://agent53-backend.onrender.com`). Set it for **Production**,
+   **Preview**, and **Development** as needed.
+4. Optionally set `NEXT_PUBLIC_SHOW_DEMO_HINT=false` to hide the demo credentials banner.
+5. Deploy. Because API calls are proxied through the frontend domain, no CORS or
+   cross-site cookie configuration is required.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> On Vercel the Next.js rewrite runs server-side, so `BACKEND_URL` must be available at
+> build time. After changing it, redeploy the project.
+
+## Backend
+
+The API lives in the companion repository `agent53-backend` (FastAPI + SQLite).

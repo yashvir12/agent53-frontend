@@ -23,10 +23,10 @@ import SpaceBetween from "@cloudscape-design/components/space-between";
 import StatusIndicator from "@cloudscape-design/components/status-indicator";
 import Table, { type TableProps } from "@cloudscape-design/components/table";
 import Tabs, { type TabsProps } from "@cloudscape-design/components/tabs";
-import { ComingSoon } from "@/components/common/ComingSoon";
 import { ImportZoneModal } from "@/components/records/ImportZoneModal";
 import { RecordsTable } from "@/components/records/RecordsTable";
 import { ManageTagsModal } from "@/components/zones/ManageTagsModal";
+import { ZoneDnssecTab } from "@/components/zones/ZoneDnssecTab";
 import { ApiError, apiFetch } from "@/lib/api";
 import { addFlash } from "@/lib/flash";
 import { useRegisterShellPage } from "@/lib/shell-context";
@@ -278,12 +278,7 @@ export default function HostedZoneDetailPage({
     {
       id: "dnssec",
       label: "DNSSEC signing",
-      content: (
-        <ComingSoon
-          title="DNSSEC signing"
-          description="DNSSEC signing, key-signing keys (KSKs), and chain-of-trust management are not supported in this demo console."
-        />
-      ),
+      content: <ZoneDnssecTab zoneId={zone.id} zoneName={zone.name} />,
     },
     {
       id: "tags",
