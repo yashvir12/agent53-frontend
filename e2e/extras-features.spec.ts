@@ -30,7 +30,7 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     ).toBeVisible();
     await expect(page.getByText("api-prod-https")).toBeVisible();
 
-    // 2. Health checks + toggle status
+    // 2. Health checks
     await page.goto("/route53/v2/health-checks");
     await expect(page.getByText("api-prod-https")).toBeVisible();
     await expect(page.getByText("legacy-worker-http")).toBeVisible();
@@ -79,6 +79,137 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     await page.goto("/route53/v2/hostedzones/Z0123456789EXA?tab=dnssec");
     await expect(page.getByText("SIGNING", { exact: true })).toBeVisible();
     await expect(page.getByText(/3600 IN DS 12345 13 2/)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("performs end-to-end CRUD across Health checks, Profiles, Domains, Resolver, Firewall, and DNSSEC", async ({
+    page,
+  }) => {
+    await signIn(page);
+
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    // 1. Health checks: create -> toggle status -> delete
+    await page.goto("/route53/v2/health-checks");
+    await page.getByRole("button", { name: "Create health check" }).click();
+    const hcModal = page.getByRole("dialog", { name: "Create health check" });
+    await hcModal.getByLabel("Name", { exact: true }).fill("e2e-hc-check");
+    await hcModal.getByLabel(/Domain name/i).fill("health.example.com");
+    await hcModal.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("e2e-hc-check")).toBeVisible();
+
+    await page.getByRole("radio", { name: /Select e2e-hc-check/ }).check();
+    await page.getByRole("button", { name: /Toggle status/i }).click();
+    const hcRow = page.getByRole("row", { name: /e2e-hc-check/ });
+    await expect(hcRow).toContainText("Unhealthy");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("dialog", { name: /Delete health check/i })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(
+      page.getByRole("table").getByText("e2e-hc-check"),
+    ).not.toBeVisible();
+
+    // 2. Profiles: create -> delete
+    await page.goto("/route53/v2/profiles");
+    await page.getByRole("button", { name: "Create profile" }).click();
+    const profModal = page.getByRole("dialog", { name: "Create profile" });
+    await profModal.getByLabel("Name", { exact: true }).fill("e2e-profile");
+    await profModal.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("e2e-profile")).toBeVisible();
+    await page.getByRole("radio", { name: /Select e2e-profile/ }).check();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("dialog", { name: /Delete profile/i })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(
+      page.getByRole("table").getByText("e2e-profile"),
+    ).not.toBeVisible();
+
+    // 3. Registered domains: register domain -> verify in Domain requests
+    const newDom = `e2e-reg-${Date.now()}.com`;
+    await page.goto("/route53/v2/domains/registered");
+    await page.getByRole("button", { name: "Register domain" }).click();
+    const regModal = page.getByRole("dialog", { name: "Register domain" });
+    await regModal.getByLabel("Domain name").fill(newDom);
+    await regModal.getByRole("button", { name: "Register" }).click();
+    await expect(page.getByText(`${newDom}.`)).toBeVisible();
+    await page.goto("/route53/v2/domains/requests");
+    await expect(page.getByText(`${newDom}.`)).toBeVisible();
+
+    // 4. Resolver rules: create -> delete
+    await page.goto("/route53/v2/resolver/rules");
+    await page.getByRole("button", { name: "Create rule" }).click();
+    const ruleModal = page.getByRole("dialog", { name: "Create resolver rule" });
+    await ruleModal.getByLabel("Name", { exact: true }).fill("e2e-forward-rule");
+    await ruleModal.getByLabel(/Domain name/i).fill("e2e.corp.local.");
+    await ruleModal.getByRole("button", { name: "Create rule" }).click();
+    await expect(page.getByText("e2e-forward-rule")).toBeVisible();
+    await page.getByRole("radio", { name: /Select e2e-forward-rule/ }).check();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("dialog", { name: /Delete resolver rule/i })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(
+      page.getByRole("table").getByText("e2e-forward-rule"),
+    ).not.toBeVisible();
+
+    // 5. Resolver query logging: create -> delete
+    await page.goto("/route53/v2/resolver/query-logging");
+    await page.getByRole("button", { name: "Configure query logging" }).click();
+    const qlogModal = page.getByRole("dialog", {
+      name: "Configure query logging",
+    });
+    await qlogModal.getByLabel("Name", { exact: true }).fill("e2e-qlog");
+    await qlogModal.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("e2e-qlog")).toBeVisible();
+    await page.getByRole("radio", { name: /Select e2e-qlog/ }).check();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("dialog", { name: /Delete query logging configuration/i })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(
+      page.getByRole("table").getByText("e2e-qlog"),
+    ).not.toBeVisible();
+
+    // 6. DNS Firewall domain list: create -> delete
+    await page.goto("/route53/v2/dns-firewall/domain-lists");
+    await page.getByRole("button", { name: "Add domain list" }).click();
+    const fdlModal = page.getByRole("dialog", { name: "Add domain list" });
+    await fdlModal.getByLabel("Name", { exact: true }).fill("e2e-blocklist");
+    await fdlModal.getByLabel(/Domains/i).fill("bad.e2e.example");
+    await fdlModal.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("e2e-blocklist")).toBeVisible();
+    await page.getByRole("radio", { name: /Select e2e-blocklist/ }).check();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("dialog", { name: /Delete domain list/i })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(
+      page.getByRole("table").getByText("e2e-blocklist"),
+    ).not.toBeVisible();
+
+    // 7. Zone DNSSEC toggle on big.example.org. (NOT_SIGNING -> SIGNING -> NOT_SIGNING)
+    await page.goto("/route53/v2/hostedzones/Z0123456789BIG?tab=dnssec");
+    await expect(page.getByText("NOT_SIGNING")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Enable DNSSEC signing" })
+      .click();
+    await expect(page.getByText("SIGNING", { exact: true })).toBeVisible();
+    await page
+      .getByRole("button", { name: "Disable DNSSEC signing" })
+      .click();
+    await expect(page.getByText("NOT_SIGNING")).toBeVisible();
 
     expect(errors).toEqual([]);
   });

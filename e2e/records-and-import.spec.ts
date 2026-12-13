@@ -195,13 +195,13 @@ test.describe("Records, tags, wizard, and import/export", () => {
       .getByRole("radiogroup", { name: "Routing policy" })
       .getByText("Simple routing")
       .click();
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await page.getByRole("button", { name: "Define record" }).first().click();
     const defineDialog = page.getByRole("dialog");
     await defineDialog.getByLabel("Record name").fill("wizard-a");
     await defineDialog.getByRole("textbox", { name: "Value" }).fill("192.0.2.55");
     await defineDialog.getByRole("button", { name: "Define", exact: true }).click();
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await page.getByRole("button", { name: "Create records" }).click();
     await expect(page).toHaveURL(zoneUrl);
     await expect(page.getByText("192.0.2.55")).toBeVisible();
