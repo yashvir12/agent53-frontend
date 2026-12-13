@@ -120,8 +120,8 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     await page.goto("/route53/v2/profiles");
     await page.getByRole("button", { name: "Create profile" }).click();
     const profModal = page.getByRole("dialog", { name: "Create profile" });
-    await profModal.getByLabel("Name", { exact: true }).fill("e2e-profile");
-    await profModal.getByRole("button", { name: "Create" }).click();
+    await profModal.getByLabel("Profile name").fill("e2e-profile");
+    await profModal.getByRole("button", { name: "Create profile" }).click();
     await expect(page.getByText("e2e-profile")).toBeVisible();
     await page.getByRole("radio", { name: /Select e2e-profile/ }).check();
     await page.getByRole("button", { name: "Delete" }).click();
@@ -139,7 +139,7 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     await page.getByRole("button", { name: "Register domain" }).click();
     const regModal = page.getByRole("dialog", { name: "Register domain" });
     await regModal.getByLabel("Domain name").fill(newDom);
-    await regModal.getByRole("button", { name: "Register" }).click();
+    await regModal.getByRole("button", { name: "Register domain" }).click();
     await expect(page.getByText(`${newDom}.`)).toBeVisible();
     await page.goto("/route53/v2/domains/requests");
     await expect(page.getByText(`${newDom}.`)).toBeVisible();
@@ -185,9 +185,9 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     await page.goto("/route53/v2/dns-firewall/domain-lists");
     await page.getByRole("button", { name: "Add domain list" }).click();
     const fdlModal = page.getByRole("dialog", { name: "Add domain list" });
-    await fdlModal.getByLabel("Name", { exact: true }).fill("e2e-blocklist");
+    await fdlModal.getByLabel("Domain list name").fill("e2e-blocklist");
     await fdlModal.getByLabel(/Domains/i).fill("bad.e2e.example");
-    await fdlModal.getByRole("button", { name: "Create" }).click();
+    await fdlModal.getByRole("button", { name: "Add domain list" }).click();
     await expect(page.getByText("e2e-blocklist")).toBeVisible();
     await page.getByRole("radio", { name: /Select e2e-blocklist/ }).check();
     await page.getByRole("button", { name: "Delete" }).click();
@@ -207,6 +207,10 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
       .click();
     await expect(page.getByText("SIGNING", { exact: true })).toBeVisible();
     await page
+      .getByRole("button", { name: "Disable DNSSEC signing" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Disable DNSSEC signing" })
       .getByRole("button", { name: "Disable DNSSEC signing" })
       .click();
     await expect(page.getByText("NOT_SIGNING")).toBeVisible();
