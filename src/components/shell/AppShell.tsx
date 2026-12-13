@@ -145,6 +145,18 @@ const NAV_ITEMS: SideNavigationProps.Item[] = [
       },
     ],
   },
+  {
+    type: "expandable-link-group",
+    text: "Application Recovery Controller",
+    href: "/route53/v2/arc/getting-started",
+    items: [
+      {
+        type: "link",
+        text: "Getting started",
+        href: "/route53/v2/arc/getting-started",
+      },
+    ],
+  },
 ];
 
 const ROUTE_BREADCRUMBS: Record<string, BreadcrumbGroupProps.Item[]> = {
@@ -235,6 +247,14 @@ const ROUTE_BREADCRUMBS: Record<string, BreadcrumbGroupProps.Item[]> = {
     { text: "DNS Firewall", href: "/route53/v2/dns-firewall/rule-groups" },
     { text: "Domain lists", href: "/route53/v2/dns-firewall/domain-lists" },
   ],
+  "/route53/v2/arc/getting-started": [
+    { text: "Route 53", href: "/route53/v2/hostedzones" },
+    {
+      text: "Application Recovery Controller",
+      href: "/route53/v2/arc/getting-started",
+    },
+    { text: "Getting started", href: "/route53/v2/arc/getting-started" },
+  ],
 };
 
 export interface AppShellProps {
@@ -263,7 +283,8 @@ export function AppShell({
   const queryClient = useQueryClient();
   const flashes = useFlashes();
   const shellConfig = useShellPageConfig();
-  const { theme, density, setTheme, setDensity } = useThemeSettings();
+  const { theme, resolvedMode, density, setTheme, setDensity } =
+    useThemeSettings();
 
   const [navigationOpen, setNavigationOpen] = useState(true);
   const [searchValue, setSearchValue] = useState("");
@@ -374,6 +395,19 @@ export function AppShell({
       },
       {
         type: "button",
+        iconName: "view-full",
+        ariaLabel:
+          resolvedMode === "dark"
+            ? "Switch to light mode"
+            : "Switch to dark mode",
+        title:
+          resolvedMode === "dark"
+            ? "Switch to light mode"
+            : "Switch to dark mode",
+        onClick: () => setTheme(resolvedMode === "dark" ? "light" : "dark"),
+      },
+      {
+        type: "button",
         iconName: "status-info",
         ariaLabel: "Help and keyboard shortcuts",
         title: "Keyboard shortcuts (?)",
@@ -404,7 +438,7 @@ export function AppShell({
         },
       },
     ];
-  }, [accountLabel, handleSignOut, router, user]);
+  }, [accountLabel, handleSignOut, resolvedMode, router, setTheme, user]);
 
   return (
     <>

@@ -6,7 +6,7 @@ async function signIn(page: Page) {
     .getByLabel("Account ID (12 digits) or account alias")
     .fill("123456789012");
   await page.getByLabel("IAM user name").fill("admin");
-  await page.getByLabel("Password").fill("Route53Demo!23");
+  await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
 }
@@ -151,7 +151,9 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     await ruleModal.getByLabel("Name", { exact: true }).fill("e2e-forward-rule");
     await ruleModal.getByLabel(/Domain name/i).fill("e2e.corp.local.");
     await ruleModal.getByRole("button", { name: "Create rule" }).click();
-    await expect(page.getByText("e2e-forward-rule")).toBeVisible();
+    await expect(
+      page.getByRole("table").getByText("e2e-forward-rule"),
+    ).toBeVisible();
     await page.getByRole("radio", { name: /Select e2e-forward-rule/ }).check();
     await page.getByRole("button", { name: "Delete" }).click();
     await page
@@ -170,7 +172,7 @@ test.describe("Route 53 full feature pages (seeded DB + CRUD)", () => {
     });
     await qlogModal.getByLabel("Name", { exact: true }).fill("e2e-qlog");
     await qlogModal.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByText("e2e-qlog")).toBeVisible();
+    await expect(page.getByRole("table").getByText("e2e-qlog")).toBeVisible();
     await page.getByRole("radio", { name: /Select e2e-qlog/ }).check();
     await page.getByRole("button", { name: "Delete" }).click();
     await page

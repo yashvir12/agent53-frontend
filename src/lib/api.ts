@@ -3,6 +3,7 @@ import type { components } from "@/types/api";
 export type AuthUser = components["schemas"]["AuthUser"];
 export type AuthSessionResponse = components["schemas"]["AuthSessionResponse"];
 export type LoginRequest = components["schemas"]["LoginRequest"];
+export type RegisterRequest = components["schemas"]["RegisterRequest"];
 
 export interface ApiFieldError {
   field: string;
@@ -118,6 +119,15 @@ export async function login(
   payload: LoginRequest,
 ): Promise<AuthSessionResponse> {
   return apiFetch<AuthSessionResponse>("/api/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function registerAccount(
+  payload: RegisterRequest,
+): Promise<AuthSessionResponse> {
+  return apiFetch<AuthSessionResponse>("/api/v1/auth/register", {
     method: "POST",
     body: JSON.stringify(payload),
   });

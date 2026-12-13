@@ -7,7 +7,7 @@ async function signIn(page: Page, account = "demo-account") {
     .getByLabel("Account ID (12 digits) or account alias")
     .fill(account);
   await page.getByLabel("IAM user name").fill("admin");
-  await page.getByLabel("Password").fill("Route53Demo!23");
+  await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
 }

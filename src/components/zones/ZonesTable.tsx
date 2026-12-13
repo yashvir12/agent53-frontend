@@ -516,6 +516,12 @@ export function ZonesTable({ onEditZone, onDeleteZone }: ZonesTableProps) {
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button
+                  iconName="refresh"
+                  ariaLabel="Refresh hosted zones"
+                  loading={zonesQuery.isFetching}
+                  onClick={() => void zonesQuery.refetch()}
+                />
+                <Button
                   disabled={!selectedZone}
                   onClick={() => {
                     if (selectedZone) {

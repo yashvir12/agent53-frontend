@@ -40,7 +40,7 @@ async function signInAsDemoAdmin(page: Page) {
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel(/Account ID/i).fill("123456789012");
   await page.getByLabel(/IAM user name/i).fill("admin");
-  await page.getByLabel(/Password/i).fill("Route53Demo!23");
+  await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/route53/v2/hostedzones**");
 }

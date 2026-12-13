@@ -27,7 +27,7 @@ async function signIn(page: Page) {
     .getByLabel("Account ID (12 digits) or account alias")
     .fill("123456789012");
   await page.getByLabel("IAM user name").fill("admin");
-  await page.getByLabel("Password").fill("Route53Demo!23");
+  await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
 }
@@ -54,7 +54,7 @@ test.describe("Auth and console shell", () => {
       .getByLabel("Account ID (12 digits) or account alias")
       .fill("demo-account");
     await page.getByLabel("IAM user name").fill("admin");
-    await page.getByLabel("Password").fill("WrongPassword!");
+    await page.getByLabel("Password", { exact: true }).fill("WrongPassword!");
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(
@@ -63,7 +63,7 @@ test.describe("Auth and console shell", () => {
       ),
     ).toBeVisible();
 
-    await page.getByLabel("Password").fill("Route53Demo!23");
+    await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
 
@@ -80,6 +80,28 @@ test.describe("Auth and console shell", () => {
     await page.goto("/route53/v2/hostedzones");
     await expect(page).toHaveURL(/\/login/);
     expect(errors).toEqual([]);
+  });
+
+  test("allows creating a new AWS account with isolated hosted zones", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page
+      .getByRole("button", { name: "Create a new AWS account" })
+      .click();
+    await page.getByLabel("Account alias").fill(`team-${Date.now()}`);
+    await page.getByLabel("IAM user name").fill("alice");
+    await page.getByLabel("Password", { exact: true }).fill("AlicePass!23");
+    await page.getByRole("button", { name: "Create account" }).click();
+
+    await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
+    await expect(page.getByRole("button", { name: /alice @/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Hosted zones/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "example.com.", exact: true }),
+    ).not.toBeVisible();
   });
 
   test("persists dark mode & compact density and supports keyboard shortcuts", async ({

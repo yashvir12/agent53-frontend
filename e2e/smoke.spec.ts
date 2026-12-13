@@ -9,7 +9,7 @@ test("full-stack Route 53 smoke flow", async ({ page }) => {
     .getByLabel("Account ID (12 digits) or account alias")
     .fill("123456789012");
   await page.getByLabel("IAM user name").fill("admin");
-  await page.getByLabel("Password").fill("Route53Demo!23");
+  await page.getByLabel("Password", { exact: true }).fill("Route53Demo!23");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/route53\/v2\/hostedzones/);
 
