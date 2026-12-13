@@ -1,0 +1,8 @@
+.loginPage {
+  min-height: 100vh;
+  background-color: #f9fafb;
+}
+
+:global(.awsui-dark-mode) .loginPage {
+  background-color: #0f1b2a;
+}
