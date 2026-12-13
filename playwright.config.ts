@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const backendCommand =
+  process.platform === "win32"
+    ? "..\\backend\\.venv\\Scripts\\uvicorn.exe app.main:app --port 8000"
+    : "../backend/.venv/bin/uvicorn app.main:app --port 8000";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -10,18 +15,22 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL || "http://localhost:3000",
     headless: true,
     viewport: { width: 1440, height: 900 },
+    trace: process.env.CI ? "retain-on-failure" : "off",
   },
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      use: {
+        ...devices["Desktop Chrome"],
+        ...(process.env.CI ? {} : { channel: "chrome" }),
+      },
     },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : [
         {
-          command: "..\\backend\\.venv\\Scripts\\uvicorn.exe app.main:app --port 8000",
+          command: backendCommand,
           cwd: "../backend",
           url: "http://127.0.0.1:8000/api/v1/health",
           reuseExistingServer: !process.env.CI,

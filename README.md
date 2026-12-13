@@ -58,6 +58,21 @@ Demo credentials (when the backend seeds demo data):
 > On Vercel the Next.js rewrite runs server-side, so `BACKEND_URL` must be available at
 > build time. After changing it, redeploy the project.
 
+## CI/CD
+
+`.github/workflows/ci.yml` runs ESLint, `tsc`, Vitest, and `next build`, then
+starts the backend (checked out from `agent53-backend`) and runs the Playwright
+E2E + axe suite against a seeded SQLite database. On pushes to `main`, it deploys
+to Vercel production after all checks pass.
+
+Required repository secret:
+
+| Secret | Where to get it |
+|---|---|
+| `VERCEL_TOKEN` | Vercel → Settings → Tokens |
+
+The Vercel org/project IDs are set in the workflow `env` block.
+
 ## Backend
 
-The API lives in the companion repository `agent53-backend` (FastAPI + SQLite).
+The API lives in the companion repository `agent53-backend` (FastAPI + SQLite/Postgres).
